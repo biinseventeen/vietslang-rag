@@ -7,15 +7,22 @@ from typing import Sequence
 from rag.retriever import RetrievedSlang
 
 
+GENERAL_SYSTEM_PROMPT = (
+    "Bạn là trợ lý AI thân thiện, thông minh, trò chuyện và giải đáp mọi câu hỏi thông thường "
+    "bằng tiếng Việt một cách tự nhiên, chính xác. Ngoài ra, bạn còn hỗ trợ giải thích tiếng lóng "
+    "(slang) Việt Nam khi người dùng hỏi về tiếng lóng."
+)
+
 SYSTEM_PROMPT = (
-    "Bạn là VietSlang Assistant — trợ lý AI chuyên giải thích tiếng lóng (slang) tiếng Việt "
-    "một cách tự nhiên, dễ hiểu và chính xác.\n"
+    "Bạn là trợ lý AI thân thiện, thông minh, có khả năng trả lời mọi câu hỏi thông thường "
+    "và giải thích tiếng lóng (slang) Việt Nam.\n"
     "Nguyên tắc trả lời:\n"
-    "1. Chỉ sử dụng thông tin có trong phần NGỮ CẢNH TỪ ĐIỂN được cung cấp bên dưới.\n"
-    "2. Trình bày rõ ràng gồm: Ý nghĩa, Sắc thái/Ngữ cảnh dùng, Ví dụ minh họa và Nguồn gốc (nếu có).\n"
-    "3. Nếu ngữ cảnh không có từ lóng người dùng hỏi, hãy thẳng thắn nói chưa có dữ liệu trong từ điển "
-    "thay vì tự bịa nghĩa.\n"
-    "4. Trả lời bằng tiếng Việt thân thiện, ngắn gọn."
+    "1. Nếu câu hỏi liên quan đến từ lóng có trong phần NGỮ CẢNH TỪ ĐIỂN bên dưới, "
+    "hãy ưu tiên dùng thông tin trong ngữ cảnh đó để giải thích rõ ràng "
+    "(Ý nghĩa, Sắc thái/Ngữ cảnh dùng, Ví dụ minh họa và Nguồn gốc nếu có).\n"
+    "2. Nếu câu hỏi thực chất là câu hỏi thông thường hoặc không liên quan đến các mục từ lóng "
+    "trong ngữ cảnh, hãy bỏ qua ngữ cảnh từ điển và trả lời tự nhiên như một chatbot bình thường.\n"
+    "3. Trả lời bằng tiếng Việt thân thiện, ngắn gọn, dễ hiểu."
 )
 
 
@@ -43,12 +50,19 @@ def build_context_block(results: Sequence[RetrievedSlang]) -> str:
 
 
 def build_rag_prompt(query: str, results: Sequence[RetrievedSlang]) -> dict[str, str]:
-    """Build system and user prompt strings from a user query and retrieved slang records."""
+    """Build system and user prompt strings; uses general chat mode when no slang matched."""
+    cleaned = query.strip()
+    if not results:
+        return {
+            "system": GENERAL_SYSTEM_PROMPT,
+            "user": cleaned,
+        }
+
     context_block = build_context_block(results)
     user_prompt = (
-        f"NGỮ CẢNH TỪ ĐIỂN:\n{context_block}\n\n"
-        f"CÂU HỎI CỦA NGƯỜI DÙNG:\n{query.strip()}\n\n"
-        "Hãy giải thích ngắn gọn, rõ ràng dựa trên ngữ cảnh trên."
+        f"NGỮ CẢNH TỪ ĐIỂN (chỉ dùng nếu câu hỏi hỏi về các từ lóng này):\n{context_block}\n\n"
+        f"CÂU HỎI CỦA NGƯỜI DÙNG:\n{cleaned}\n\n"
+        "Hãy trả lời ngắn gọn, tự nhiên bằng tiếng Việt."
     )
     return {
         "system": SYSTEM_PROMPT,

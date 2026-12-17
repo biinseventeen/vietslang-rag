@@ -8,7 +8,7 @@ from typing import Sequence
 import httpx
 
 from app.config import settings
-from rag.prompt_builder import format_messages
+from rag.prompt_builder import GENERAL_SYSTEM_PROMPT, format_messages
 from rag.retriever import RetrievedSlang
 
 
@@ -22,13 +22,7 @@ class GenerationResult:
 
 
 class SlangGenerator:
-    """Generates natural Vietnamese slang explanations from retrieved dictionary entries."""
-
-    NO_RAG_SYSTEM_PROMPT = (
-        "Bạn là trợ lý AI giải thích tiếng lóng tiếng Việt. "
-        "Hãy giải thích ngắn gọn bằng tiếng Việt theo hiểu biết sẵn có của bạn; "
-        "nếu không chắc nghĩa, hãy nói rõ."
-    )
+    """Generates natural Vietnamese responses, enriching slang questions with dictionary RAG."""
 
     def __init__(
         self,
@@ -47,8 +41,8 @@ class SlangGenerator:
         """Build a structured Vietnamese explanation directly from retrieved entries."""
         if not results:
             return (
-                f"Mình chưa tìm thấy từ lóng phù hợp cho \"{query.strip()}\" "
-                "trong từ điển hiện tại. Bạn thử nhập chính xác từ lóng hoặc biến thể khác nhé."
+                f"Không tìm thấy từ lóng liên quan tới \"{query.strip()}\" trong từ điển offline, "
+                "và hiện chưa cấu hình LLM API key để trả lời câu hỏi thông thường."
             )
 
         primary = results[0].record
@@ -76,15 +70,8 @@ class SlangGenerator:
         results: Sequence[RetrievedSlang],
         use_rag: bool = True,
     ) -> GenerationResult:
-        """Generate an explanation via LLM if configured, otherwise return fallback output."""
+        """Generate a response via LLM (with RAG context only when relevant), else fallback."""
         if not self.api_key:
-            return GenerationResult(
-                answer=self.build_fallback_answer(query, results),
-                used_llm=False,
-                model="dictionary-fallback",
-            )
-
-        if use_rag and not results:
             return GenerationResult(
                 answer=self.build_fallback_answer(query, results),
                 used_llm=False,
@@ -93,9 +80,9 @@ class SlangGenerator:
 
         messages = (
             format_messages(query=query, results=results)
-            if use_rag
+            if (use_rag and results)
             else [
-                {"role": "system", "content": self.NO_RAG_SYSTEM_PROMPT},
+                {"role": "system", "content": GENERAL_SYSTEM_PROMPT},
                 {"role": "user", "content": query.strip()},
             ]
         )

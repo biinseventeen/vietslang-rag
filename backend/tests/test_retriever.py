@@ -105,6 +105,9 @@ def test_retriever_handles_exact_and_unaccented_queries() -> None:
     variant_hits = retriever.retrieve("đang flexing nhẹ", top_k=2)
     assert variant_hits[0].record["term"] == "flex"
 
+    normal_hits = retriever.retrieve("hôm nay thời tiết thế nào", top_k=2)
+    assert normal_hits == []
+
 
 def test_build_rag_prompt_and_messages() -> None:
     store = VectorStore.from_records(SAMPLE_RECORDS)

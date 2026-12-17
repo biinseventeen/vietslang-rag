@@ -88,11 +88,14 @@ def test_chat_service_toggles_rag_context_with_mock_llm(monkeypatch: pytest.Monk
 
     no_rag = service.answer("keo lỳ là gì?", use_rag=False)
     with_rag = service.answer("keo lỳ là gì?", top_k=1, use_rag=True)
+    normal_chat = service.answer("hôm nay thời tiết Hà Nội thế nào?", top_k=1, use_rag=True)
 
     assert no_rag["answer"] == "KHÔNG_RAG"
     assert no_rag["sources"] == []
     assert with_rag["answer"] == "CÓ_RAG"
     assert len(with_rag["sources"]) == 1
+    assert normal_chat["answer"] == "KHÔNG_RAG"
+    assert normal_chat["sources"] == []
     assert captured_payloads[0]["model"] == "llama-3.1-8b-instant"
 
 

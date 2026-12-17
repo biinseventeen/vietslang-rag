@@ -77,7 +77,7 @@ class SlangRetriever:
         self,
         query: str,
         top_k: int = 3,
-        min_score: float = 0.05,
+        min_score: float = 0.25,
     ) -> list[RetrievedSlang]:
         """Retrieve top_k slang records ranked by hybrid semantic + lexical score."""
         if not query.strip() or top_k <= 0:
