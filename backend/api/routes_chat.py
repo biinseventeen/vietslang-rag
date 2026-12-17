@@ -27,7 +27,11 @@ def chat_slang(
 ) -> ChatResponse:
     """Explain Vietnamese slang using retrieved dictionary context."""
     try:
-        result = service.answer(query=payload.query, top_k=payload.top_k)
+        result = service.answer(
+            query=payload.query,
+            top_k=payload.top_k,
+            use_rag=payload.use_rag,
+        )
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     except FileNotFoundError as exc:

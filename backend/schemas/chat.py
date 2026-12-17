@@ -10,6 +10,7 @@ class ChatRequest(BaseModel):
 
     query: str = Field(..., min_length=1, max_length=300, description="Câu hỏi về tiếng lóng")
     top_k: int | None = Field(default=None, ge=1, le=10, description="Số mục từ tham chiếu tối đa")
+    use_rag: bool = Field(default=True, description="Bật/tắt truy xuất từ điển RAG để so sánh")
 
 
 class SlangSource(BaseModel):
@@ -32,6 +33,7 @@ class ChatResponse(BaseModel):
     query: str
     answer: str
     used_llm: bool
+    use_rag: bool = True
     model: str
     sources: list[SlangSource] = Field(default_factory=list)
 

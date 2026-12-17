@@ -48,20 +48,26 @@ class ChatService:
             "match_type": item.match_type,
         }
 
-    def answer(self, query: str, top_k: int | None = None) -> dict[str, Any]:
+    def answer(
+        self,
+        query: str,
+        top_k: int | None = None,
+        use_rag: bool = True,
+    ) -> dict[str, Any]:
         """Retrieve matching slang entries and generate an explanation payload."""
         cleaned_query = query.strip()
         if not cleaned_query:
             raise ValueError("Query must not be empty.")
 
         limit = top_k or settings.top_k
-        results = self.retriever.retrieve(cleaned_query, top_k=limit)
-        generated = self.generator.generate(cleaned_query, results)
+        results = self.retriever.retrieve(cleaned_query, top_k=limit) if use_rag else []
+        generated = self.generator.generate(cleaned_query, results, use_rag=use_rag)
 
         return {
             "query": cleaned_query,
             "answer": generated.answer,
             "used_llm": generated.used_llm,
+            "use_rag": use_rag,
             "model": generated.model,
             "sources": [self._serialize_source(item) for item in results],
         }

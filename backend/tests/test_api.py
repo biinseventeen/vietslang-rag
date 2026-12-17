@@ -56,6 +56,46 @@ def test_chat_service_rejects_empty_query() -> None:
         service.answer("   ")
 
 
+def test_chat_service_toggles_rag_context_with_mock_llm(monkeypatch: pytest.MonkeyPatch) -> None:
+    captured_payloads: list[dict] = []
+
+    class _FakeResponse:
+        def __init__(self, content: str) -> None:
+            self._content = content
+
+        def raise_for_status(self) -> None:
+            return None
+
+        def json(self) -> dict:
+            return {"choices": [{"message": {"content": self._content}}]}
+
+    def _fake_post(url: str, headers: dict, json: dict, timeout: float) -> _FakeResponse:
+        captured_payloads.append(json)
+        user_msg = json["messages"][-1]["content"]
+        return _FakeResponse("CÓ_RAG" if "NGỮ CẢNH TỪ ĐIỂN" in user_msg else "KHÔNG_RAG")
+
+    monkeypatch.setattr("rag.generator.httpx.post", _fake_post)
+
+    store = VectorStore.from_records(SAMPLE_RECORDS)
+    service = ChatService(
+        retriever=SlangRetriever(store),
+        generator=SlangGenerator(
+            api_key="test-key",
+            model="llama-3.1-8b-instant",
+            base_url="https://api.groq.com/openai/v1/chat/completions",
+        ),
+    )
+
+    no_rag = service.answer("keo lỳ là gì?", use_rag=False)
+    with_rag = service.answer("keo lỳ là gì?", top_k=1, use_rag=True)
+
+    assert no_rag["answer"] == "KHÔNG_RAG"
+    assert no_rag["sources"] == []
+    assert with_rag["answer"] == "CÓ_RAG"
+    assert len(with_rag["sources"]) == 1
+    assert captured_payloads[0]["model"] == "llama-3.1-8b-instant"
+
+
 def test_fastapi_chat_and_health_endpoints() -> None:
     fastapi_testclient = pytest.importorskip("fastapi.testclient")
     from api.routes_chat import get_chat_service

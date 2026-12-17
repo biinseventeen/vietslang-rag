@@ -24,16 +24,22 @@ class GenerationResult:
 class SlangGenerator:
     """Generates natural Vietnamese slang explanations from retrieved dictionary entries."""
 
-    OPENAI_CHAT_URL = "https://api.openai.com/v1/chat/completions"
+    NO_RAG_SYSTEM_PROMPT = (
+        "Bạn là trợ lý AI giải thích tiếng lóng tiếng Việt. "
+        "Hãy giải thích ngắn gọn bằng tiếng Việt theo hiểu biết sẵn có của bạn; "
+        "nếu không chắc nghĩa, hãy nói rõ."
+    )
 
     def __init__(
         self,
-        api_key: str = settings.openai_api_key,
-        model: str = settings.openai_model,
+        api_key: str = settings.llm_api_key,
+        model: str = settings.llm_model,
+        base_url: str = settings.llm_base_url,
         timeout: float = 20.0,
     ) -> None:
         self.api_key = api_key.strip()
         self.model = model
+        self.base_url = base_url
         self.timeout = timeout
 
     @staticmethod
@@ -64,19 +70,38 @@ class SlangGenerator:
 
         return "\n".join(lines)
 
-    def generate(self, query: str, results: Sequence[RetrievedSlang]) -> GenerationResult:
+    def generate(
+        self,
+        query: str,
+        results: Sequence[RetrievedSlang],
+        use_rag: bool = True,
+    ) -> GenerationResult:
         """Generate an explanation via LLM if configured, otherwise return fallback output."""
-        if not self.api_key or not results:
+        if not self.api_key:
             return GenerationResult(
                 answer=self.build_fallback_answer(query, results),
                 used_llm=False,
                 model="dictionary-fallback",
             )
 
-        messages = format_messages(query=query, results=results)
+        if use_rag and not results:
+            return GenerationResult(
+                answer=self.build_fallback_answer(query, results),
+                used_llm=False,
+                model="dictionary-fallback",
+            )
+
+        messages = (
+            format_messages(query=query, results=results)
+            if use_rag
+            else [
+                {"role": "system", "content": self.NO_RAG_SYSTEM_PROMPT},
+                {"role": "user", "content": query.strip()},
+            ]
+        )
         try:
             response = httpx.post(
-                self.OPENAI_CHAT_URL,
+                self.base_url,
                 headers={"Authorization": f"Bearer {self.api_key}"},
                 json={"model": self.model, "messages": messages, "temperature": 0.3},
                 timeout=self.timeout,
