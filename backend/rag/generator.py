@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+import logging
 from typing import Sequence
 
 import httpx
@@ -10,6 +11,9 @@ import httpx
 from app.config import settings
 from rag.prompt_builder import GENERAL_SYSTEM_PROMPT, format_messages
 from rag.retriever import RetrievedSlang
+
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -37,9 +41,19 @@ class SlangGenerator:
         self.timeout = timeout
 
     @staticmethod
-    def build_fallback_answer(query: str, results: Sequence[RetrievedSlang]) -> str:
+    def build_fallback_answer(
+        query: str,
+        results: Sequence[RetrievedSlang],
+        use_rag: bool = True,
+        error_reason: str | None = None,
+    ) -> str:
         """Build a structured Vietnamese explanation directly from retrieved entries."""
         if not results:
+            if error_reason:
+                prefix = "Đang tắt RAG" if not use_rag else f'Không thấy từ lóng cho "{query.strip()}" trong từ điển'
+                return f"{prefix}, và không gọi được LLM ({error_reason})."
+            if not use_rag:
+                return "Đang tắt RAG và chưa cấu hình LLM API key trong backend/.env."
             return (
                 f"Không tìm thấy từ lóng liên quan tới \"{query.strip()}\" trong từ điển offline, "
                 "và hiện chưa cấu hình LLM API key để trả lời câu hỏi thông thường."
@@ -73,7 +87,7 @@ class SlangGenerator:
         """Generate a response via LLM (with RAG context only when relevant), else fallback."""
         if not self.api_key:
             return GenerationResult(
-                answer=self.build_fallback_answer(query, results),
+                answer=self.build_fallback_answer(query, results, use_rag=use_rag),
                 used_llm=False,
                 model="dictionary-fallback",
             )
@@ -86,6 +100,7 @@ class SlangGenerator:
                 {"role": "user", "content": query.strip()},
             ]
         )
+        error_reason: str | None = None
         try:
             response = httpx.post(
                 self.base_url,
@@ -98,11 +113,27 @@ class SlangGenerator:
             content = data["choices"][0]["message"]["content"].strip()
             if content:
                 return GenerationResult(answer=content, used_llm=True, model=self.model)
-        except (httpx.HTTPError, KeyError, IndexError, ValueError):
-            pass
+            error_reason = "LLM trả về nội dung rỗng"
+        except httpx.HTTPStatusError as exc:
+            detail = ""
+            try:
+                detail = exc.response.json().get("error", {}).get("message", "")
+            except ValueError:
+                detail = ""
+            error_reason = (
+                f"HTTP {exc.response.status_code}: {detail}"
+                if detail
+                else f"HTTP {exc.response.status_code}"
+            )
+            logger.warning("LLM request failed (%s)", error_reason)
+        except (httpx.HTTPError, KeyError, IndexError, ValueError) as exc:
+            error_reason = type(exc).__name__
+            logger.warning("LLM request failed: %s", exc)
 
         return GenerationResult(
-            answer=self.build_fallback_answer(query, results),
+            answer=self.build_fallback_answer(
+                query, results, use_rag=use_rag, error_reason=error_reason
+            ),
             used_llm=False,
             model="dictionary-fallback",
         )

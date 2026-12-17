@@ -8,7 +8,7 @@ Chatbot tiếng Việt đa năng tích hợp **RAG (Retrieval-Augmented Generati
 ## Tính năng chính
 
 - **Hybrid Slang Retriever:** Kết hợp `TfidfEmbedder` (word + character n-gram) với khớp từ/biến thể có dấu và không dấu (`keo lỳ` / `keo ly`), lọc nhiễu bằng ngưỡng `min_score` để không kích hoạt nhầm trên câu hỏi thường. Hỗ trợ mở rộng sang `SentenceTransformerEmbedder` (`keepitreal/vietnamese-sbert`).
-- **Hỗ trợ nhiều LLM Provider:** Mặc định dùng **Groq (`llama-3.1-8b-instant`)**, tương thích **OpenAI (`gpt-4o-mini`)** hoặc endpoint OpenAI-compatible bất kỳ; tự động dùng `dictionary-fallback` khi chưa cấu hình API key.
+- **Hỗ trợ nhiều LLM Provider:** Mặc định dùng **Groq (`openai/gpt-oss-20b`)**, tương thích **OpenAI (`gpt-4o-mini`)** hoặc endpoint OpenAI-compatible bất kỳ; tự động dùng `dictionary-fallback` khi chưa cấu hình API key.
 - **So sánh Không RAG vs Có RAG:** Cờ `use_rag` trên API (`POST /api/chat`) và nút gạt **RAG** ngay trên giao diện chat để kiểm chứng hiệu quả của RAG.
 - **FastAPI + React/Vite UI:** API backend rõ ràng kèm thẻ nguồn từ điển (`SourceCard`) trên frontend.
 
@@ -63,7 +63,7 @@ Mở `backend\.env` và điền API key (khuyến nghị Groq miễn phí tại 
 ```env
 LLM_PROVIDER=groq
 GROQ_API_KEY=gsk_your_api_key_here
-LLM_MODEL=llama-3.1-8b-instant
+LLM_MODEL=openai/gpt-oss-20b
 EMBEDDING_BACKEND=tfidf
 TOP_K=3
 ```

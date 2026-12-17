@@ -81,7 +81,7 @@ def test_chat_service_toggles_rag_context_with_mock_llm(monkeypatch: pytest.Monk
         retriever=SlangRetriever(store),
         generator=SlangGenerator(
             api_key="test-key",
-            model="llama-3.1-8b-instant",
+            model="openai/gpt-oss-20b",
             base_url="https://api.groq.com/openai/v1/chat/completions",
         ),
     )
@@ -96,7 +96,7 @@ def test_chat_service_toggles_rag_context_with_mock_llm(monkeypatch: pytest.Monk
     assert len(with_rag["sources"]) == 1
     assert normal_chat["answer"] == "KHÔNG_RAG"
     assert normal_chat["sources"] == []
-    assert captured_payloads[0]["model"] == "llama-3.1-8b-instant"
+    assert captured_payloads[0]["model"] == "openai/gpt-oss-20b"
 
 
 def test_fastapi_chat_and_health_endpoints() -> None:

@@ -23,7 +23,7 @@ def _load_dotenv(env_path: Path) -> None:
     except ImportError:
         pass
 
-    for raw_line in env_path.read_text(encoding="utf-8").splitlines():
+    for raw_line in env_path.read_text(encoding="utf-8-sig").splitlines():
         line = raw_line.strip()
         if not line or line.startswith("#") or "=" not in line:
             continue
@@ -45,7 +45,7 @@ def _resolve_backend_path(raw_path: str) -> Path:
 PROVIDER_DEFAULTS: dict[str, tuple[str, str, str]] = {
     "groq": (
         "https://api.groq.com/openai/v1/chat/completions",
-        "llama-3.1-8b-instant",
+        "openai/gpt-oss-20b",
         "GROQ_API_KEY",
     ),
     "openai": (
