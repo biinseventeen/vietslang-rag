@@ -1,22 +1,35 @@
+import { useEffect, useRef } from "react";
 import MessageBubble from "./MessageBubble";
 
 const SAMPLE_QUESTIONS = [
-  "keo lỳ là gì?",
-  "tủ đè nghĩa là sao?",
-  "xu cà na là gì?",
-  "over hợp dùng khi nào?",
+  "Keo lỳ là gì?",
+  "Tủ đè nghĩa là sao?",
+  "Xu cà na dùng khi nào?",
+  "Over hợp nghĩa là gì?",
 ];
 
 export default function ChatWindow({ messages, loading, onQuickSelect }) {
+  const bottomRef = useRef(null);
+
+  useEffect(() => {
+    bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  }, [messages, loading]);
+
   if (messages.length === 0) {
     return (
       <div className="chat-empty">
-        <h2>Tra cứu tiếng lóng Việt Nam</h2>
-        <p>Thử hỏi một từ lóng bất kỳ hoặc bật/tắt RAG để so sánh câu trả lời của AI.</p>
+        <p className="empty-kicker">Từ điển tiếng lóng Việt</p>
+        <h2>Tra nghĩa tiếng lóng</h2>
+        <p>Nhập một từ hoặc cụm từ để xem nghĩa và cách dùng.</p>
         <div className="sample-chips">
-          {SAMPLE_QUESTIONS.map((q) => (
-            <button key={q} type="button" className="chip-btn" onClick={() => onQuickSelect(q)}>
-              {q}
+          {SAMPLE_QUESTIONS.map((question) => (
+            <button
+              key={question}
+              type="button"
+              className="chip-btn"
+              onClick={() => onQuickSelect(question)}
+            >
+              {question}
             </button>
           ))}
         </div>
@@ -26,10 +39,11 @@ export default function ChatWindow({ messages, loading, onQuickSelect }) {
 
   return (
     <div className="chat-window">
-      {messages.map((msg) => (
-        <MessageBubble key={msg.id} message={msg} />
+      {messages.map((message) => (
+        <MessageBubble key={message.id} message={message} />
       ))}
-      {loading && <div className="typing-indicator">Đang tra cứu và tổng hợp...</div>}
+      {loading && <div className="typing-indicator" role="status">Đang trả lời…</div>}
+      <div ref={bottomRef} aria-hidden="true" />
     </div>
   );
 }

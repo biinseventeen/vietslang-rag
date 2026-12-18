@@ -3,34 +3,39 @@ import { useState } from "react";
 export default function InputBar({ onSend, disabled, useRag, onToggleRag }) {
   const [text, setText] = useState("");
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    const trimmed = text.trim();
-    if (!trimmed || disabled) return;
-    onSend(trimmed);
+  const handleSubmit = (event) => {
+    event.preventDefault();
+    const query = text.trim();
+    if (!query || disabled) return;
+    onSend(query);
     setText("");
   };
 
   return (
-    <form className="input-bar" onSubmit={handleSubmit}>
-      <label className="rag-toggle" title="Tắt RAG để xem AI trả lời khi chưa có từ điển">
+    <div className="input-area">
+      <form className="input-bar" onSubmit={handleSubmit}>
         <input
-          type="checkbox"
-          checked={useRag}
-          onChange={(e) => onToggleRag(e.target.checked)}
+          type="text"
+          value={text}
+          onChange={(event) => setText(event.target.value)}
+          placeholder="Hỏi nghĩa của một từ tiếng lóng…"
+          aria-label="Tin nhắn"
+          disabled={disabled}
         />
-        <span>RAG</span>
-      </label>
-      <input
-        type="text"
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-        placeholder="Nhập câu hỏi tiếng lóng (vd: keo ly là gì?)..."
-        disabled={disabled}
-      />
-      <button type="submit" disabled={disabled || !text.trim()}>
-        Gửi
-      </button>
-    </form>
+        <label className="rag-toggle" title="Tra cứu trong từ điển tiếng lóng">
+          <input
+            type="checkbox"
+            checked={useRag}
+            onChange={(event) => onToggleRag(event.target.checked)}
+            disabled={disabled}
+          />
+          <span>Tra từ điển</span>
+        </label>
+        <button type="submit" disabled={disabled || !text.trim()}>
+          Gửi
+        </button>
+      </form>
+      <p className="input-hint">Enter để gửi · Tắt “Tra từ điển” để hỏi chuyện thông thường</p>
+    </div>
   );
 }

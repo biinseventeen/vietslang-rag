@@ -1,17 +1,24 @@
+const MATCH_LABELS = {
+  exact_term: "Khớp cụm từ",
+  term_in_query: "Có trong câu hỏi",
+  variant_match: "Khớp biến thể",
+  semantic: "Gợi ý liên quan",
+};
+
 export default function SourceCard({ source }) {
   return (
-    <div className="source-card">
+    <article className="source-card">
       <div className="source-header">
         <strong>{source.term}</strong>
         <span className="source-badge">
-          {(source.score * 100).toFixed(0)}% · {source.match_type}
+          {MATCH_LABELS[source.match_type] ?? "Từ điển"}
         </span>
       </div>
       <p className="source-meaning">{source.meaning}</p>
-      {source.example && <p className="source-meta">Ví dụ: "{source.example}"</p>}
+      {source.example && <p className="source-meta">Ví dụ: “{source.example}”</p>}
       {source.variants?.length > 0 && (
-        <p className="source-meta">Biến thể: {source.variants.join(", ")}</p>
+        <p className="source-meta">Cách viết khác: {source.variants.join(", ")}</p>
       )}
-    </div>
+    </article>
   );
 }
