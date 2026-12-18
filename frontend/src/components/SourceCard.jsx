@@ -19,6 +19,16 @@ export default function SourceCard({ source }) {
       {source.variants?.length > 0 && (
         <p className="source-meta">Cách viết khác: {source.variants.join(", ")}</p>
       )}
+      {source.source_url && (
+        <a
+          className="source-link"
+          href={source.source_url}
+          target="_blank"
+          rel="noreferrer"
+        >
+          Nguồn tham khảo
+        </a>
+      )}
     </article>
   );
 }

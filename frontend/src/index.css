@@ -78,6 +78,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid #a8bc98; outline-
 .source-header strong { font-size: 13px; }
 .source-badge { color: var(--muted); font-size: 10px; }
 .source-meaning, .source-meta { margin: 6px 0 0; color: #626259; line-height: 1.5; }
+.source-link { display: inline-block; margin-top: 8px; color: var(--accent); font-size: 10px; text-underline-offset: 2px; }
 .typing-indicator { color: var(--muted); font-size: 12px; }
 
 .input-area { padding: 12px 24px 18px; border-top: 1px solid var(--line); background: #fafaf8; }

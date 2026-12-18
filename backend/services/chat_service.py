@@ -44,6 +44,7 @@ class ChatService:
             "origin": str(rec.get("origin", "")),
             "tone": str(rec.get("tone", "")),
             "variants": variants,
+            "source_url": str(rec.get("source_url", "")),
             "score": item.score,
             "match_type": item.match_type,
         }

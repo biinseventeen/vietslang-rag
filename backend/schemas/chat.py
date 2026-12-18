@@ -23,6 +23,7 @@ class SlangSource(BaseModel):
     origin: str = ""
     tone: str = ""
     variants: list[str] = Field(default_factory=list)
+    source_url: str = ""
     score: float
     match_type: str
 

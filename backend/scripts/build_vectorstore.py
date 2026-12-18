@@ -18,7 +18,7 @@ from rag.vectorstore import VectorStore
 
 
 REQUIRED_COLUMNS = ("term", "meaning")
-OPTIONAL_COLUMNS = ("example", "context", "origin", "tone", "variants")
+OPTIONAL_COLUMNS = ("example", "context", "origin", "tone", "variants", "source_url")
 
 
 def clean_slang_dataframe(df: pd.DataFrame) -> pd.DataFrame:
