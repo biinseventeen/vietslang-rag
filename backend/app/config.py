@@ -91,6 +91,8 @@ class Settings:
     embedding_backend: str = os.getenv("EMBEDDING_BACKEND", "tfidf")
     embedding_model: str = os.getenv("EMBEDDING_MODEL", "keepitreal/vietnamese-sbert")
     top_k: int = int(os.getenv("TOP_K", "3"))
+    llm_timeout_seconds: float = float(os.getenv("LLM_TIMEOUT_SECONDS", "45"))
+    llm_max_completion_tokens: int = int(os.getenv("LLM_MAX_COMPLETION_TOKENS", "2048"))
     llm_provider: str = _LLM_PROVIDER
     llm_base_url: str = _LLM_BASE_URL
     llm_model: str = _LLM_MODEL
