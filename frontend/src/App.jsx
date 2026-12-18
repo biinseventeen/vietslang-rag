@@ -6,13 +6,13 @@ import InputBar from "./components/InputBar";
 
 const STORAGE_KEY = "vietslang-chat-sessions-v1";
 
-function createSession() {
+function createSession(useRag = true) {
   return {
     id: globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`,
     title: "Cuộc trò chuyện mới",
     messages: [],
     updatedAt: Date.now(),
-    useRag: true,
+    useRag,
   };
 }
 
@@ -33,12 +33,13 @@ function makeTitle(query) {
 export default function App() {
   const [sessions, setSessions] = useState(readSessions);
   const [activeSessionId, setActiveSessionId] = useState(() => readSessions()[0]?.id ?? null);
+  const [draftUseRag, setDraftUseRag] = useState(true);
   const [pendingSessionIds, setPendingSessionIds] = useState([]);
   const [connection, setConnection] = useState({ state: "checking", entries: 0 });
 
   const activeSession = sessions.find((session) => session.id === activeSessionId);
   const messages = activeSession?.messages ?? [];
-  const useRag = activeSession?.useRag ?? true;
+  const useRag = activeSession?.useRag ?? draftUseRag;
   const loading = pendingSessionIds.includes(activeSessionId);
 
   useEffect(() => {
@@ -59,25 +60,32 @@ export default function App() {
     const session = createSession();
     setSessions((current) => [session, ...current]);
     setActiveSessionId(session.id);
+    setDraftUseRag(true);
   };
 
   const handleDeleteSession = (sessionId) => {
     const remaining = sessions.filter((session) => session.id !== sessionId);
     setSessions(remaining);
-    if (activeSessionId === sessionId) setActiveSessionId(remaining[0]?.id ?? null);
+    if (activeSessionId === sessionId) {
+      setActiveSessionId(remaining[0]?.id ?? null);
+      if (remaining.length === 0) setDraftUseRag(true);
+    }
   };
 
   const handleToggleRag = (enabled) => {
-    if (!activeSessionId) return;
+    if (!activeSessionId) {
+      setDraftUseRag(enabled);
+      return;
+    }
     setSessions((current) => current.map((session) => (
       session.id === activeSessionId ? { ...session, useRag: enabled } : session
     )));
   };
 
   const handleSend = async (query) => {
-    const newSession = activeSessionId ? null : createSession();
+    const sessionRag = activeSession?.useRag ?? draftUseRag;
+    const newSession = activeSessionId ? null : createSession(sessionRag);
     const sessionId = activeSessionId ?? newSession.id;
-    const sessionRag = sessions.find((session) => session.id === sessionId)?.useRag ?? true;
     const userMessage = {
       id: `${Date.now()}-user`,
       role: "user",
