@@ -18,7 +18,7 @@ export default function ChatWindow({ messages, loading, onQuickSelect }) {
   if (messages.length === 0) {
     return (
       <div className="chat-empty">
-        <p className="empty-kicker">Từ điển tiếng lóng Việt</p>
+        <p className="empty-kicker">Vietslang</p>
         <h2>Tra nghĩa tiếng lóng</h2>
         <p>Nhập một từ hoặc cụm từ để xem nghĩa và cách dùng.</p>
         <div className="sample-chips">

@@ -26,7 +26,7 @@ export default function ChatSidebar({
       <div className="brand-block">
         <div className="brand-mark" aria-hidden="true">V</div>
         <div>
-          <p className="brand-name">Tiếng lóng Việt</p>
+          <p className="brand-name">Vietslang</p>
           <p className="brand-description">Tra nghĩa, hiểu cách dùng</p>
         </div>
       </div>

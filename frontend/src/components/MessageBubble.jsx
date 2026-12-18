@@ -1,4 +1,5 @@
 import SourceCard from "./SourceCard";
+import FormattedText from "./FormattedText";
 
 export default function MessageBubble({ message }) {
   const isUser = message.role === "user";
@@ -7,7 +8,11 @@ export default function MessageBubble({ message }) {
     <article className={`message-row ${isUser ? "user" : "assistant"}`}>
       <span className="message-author">{isUser ? "Bạn" : "Trợ lý"}</span>
       <div className={`bubble ${isUser ? "bubble-user" : "bubble-assistant"}`}>
-        <div className="bubble-text">{message.content}</div>
+        {isUser ? (
+          <div className="bubble-text">{message.content}</div>
+        ) : (
+          <FormattedText text={message.content} />
+        )}
 
         {!isUser && message.sources?.length > 0 && (
           <div className="sources-list">

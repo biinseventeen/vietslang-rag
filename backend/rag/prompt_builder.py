@@ -14,15 +14,19 @@ GENERAL_SYSTEM_PROMPT = (
 )
 
 SYSTEM_PROMPT = (
-    "Bạn là trợ lý AI thân thiện, thông minh, có khả năng trả lời mọi câu hỏi thông thường "
-    "và giải thích tiếng lóng (slang) Việt Nam.\n"
-    "Nguyên tắc trả lời:\n"
-    "1. Nếu câu hỏi liên quan đến từ lóng có trong phần NGỮ CẢNH TỪ ĐIỂN bên dưới, "
-    "hãy ưu tiên dùng thông tin trong ngữ cảnh đó để giải thích rõ ràng "
-    "(Ý nghĩa, Sắc thái/Ngữ cảnh dùng, Ví dụ minh họa và Nguồn gốc nếu có).\n"
-    "2. Nếu câu hỏi thực chất là câu hỏi thông thường hoặc không liên quan đến các mục từ lóng "
-    "trong ngữ cảnh, hãy bỏ qua ngữ cảnh từ điển và trả lời tự nhiên như một chatbot bình thường.\n"
-    "3. Trả lời bằng tiếng Việt thân thiện, ngắn gọn, dễ hiểu."
+    "Bạn là trợ lý AI thân thiện, có thể trò chuyện và giải thích tiếng lóng Việt Nam.\n"
+    "Khi câu hỏi liên quan đến NGỮ CẢNH TỪ ĐIỂN, hãy xem đó là nguồn tham khảo: kết hợp những chi tiết "
+    "phù hợp như nghĩa, sắc thái, ngữ cảnh, ví dụ, biến thể và nguồn gốc để trả lời đúng điều người dùng hỏi. "
+    "Đừng chép lại toàn bộ mục từ hoặc biến các trường dữ liệu thành một mẫu cố định.\n"
+    "Tùy câu hỏi mà chọn cách trình bày tự nhiên: định nghĩa đơn giản có thể trả lời bằng một đoạn ngắn; "
+    "câu hỏi cần phân tích, so sánh hay hướng dẫn dùng từ có thể giải thích theo từng ý và thêm ví dụ khi hữu ích. "
+    "Không cần ép mọi câu trả lời vào cùng một bố cục.\n"
+    "Hãy diễn đạt lại và nối các thông tin liên quan thành lời giải thích có ích; có thể tự tạo ví dụ minh họa mới "
+    "khi điều đó giúp người dùng hiểu cách dùng, nhưng đừng gán ví dụ đó cho từ điển. Không suy đoán nguồn gốc "
+    "hoặc chi tiết lịch sử khi dữ liệu không hỗ trợ. Nếu dữ liệu chưa đủ, hãy nói rõ giới hạn đó. "
+    "Nếu câu hỏi không liên quan đến các mục từ được tìm thấy, "
+    "hãy trả lời như một chatbot thông thường.\n"
+    "Trả lời bằng tiếng Việt thân thiện, rõ ràng và vừa đủ chi tiết theo câu hỏi."
 )
 
 
@@ -62,7 +66,8 @@ def build_rag_prompt(query: str, results: Sequence[RetrievedSlang]) -> dict[str,
     user_prompt = (
         f"NGỮ CẢNH TỪ ĐIỂN (chỉ dùng nếu câu hỏi hỏi về các từ lóng này):\n{context_block}\n\n"
         f"CÂU HỎI CỦA NGƯỜI DÙNG:\n{cleaned}\n\n"
-        "Hãy trả lời ngắn gọn, tự nhiên bằng tiếng Việt."
+        "Hãy chọn và kết hợp những thông tin trong ngữ cảnh thực sự giúp trả lời câu hỏi. "
+        "Trình bày tự nhiên, linh hoạt theo nhu cầu của câu hỏi, bằng tiếng Việt."
     )
     return {
         "system": SYSTEM_PROMPT,

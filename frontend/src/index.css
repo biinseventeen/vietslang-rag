@@ -70,6 +70,12 @@ button:focus-visible, input:focus-visible { outline: 3px solid #a8bc98; outline-
 .bubble { max-width: min(82%, 660px); padding: 13px 16px; border-radius: 13px; font-size: 14px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
 .bubble-user { border: 1px solid #d9e2d1; border-bottom-right-radius: 4px; background: #eaf0e5; }
 .bubble-assistant { padding-left: 0; border-bottom-left-radius: 4px; background: transparent; }
+.formatted-text { white-space: normal; }
+.formatted-text p { margin: 0; }
+.formatted-text p + p { margin-top: 10px; }
+.formatted-text ul, .formatted-text ol { display: flex; flex-direction: column; gap: 5px; margin: 8px 0; padding-left: 22px; }
+.formatted-text li { padding-left: 2px; }
+.formatted-text code { padding: 1px 4px; border-radius: 4px; background: #eeeee9; font-size: .92em; }
 .bubble-meta { margin-top: 12px; color: var(--accent); font-size: 11px; }
 .sources-list { display: flex; flex-direction: column; gap: 7px; margin-top: 13px; }
 .sources-title { color: #64645b; font-size: 11px; font-weight: 600; }
