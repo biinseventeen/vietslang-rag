@@ -95,6 +95,22 @@ npm run dev
 
 Truy cập giao diện chat tại `http://localhost:5173`.
 
+### Đánh giá chất lượng truy xuất
+
+Chạy từ thư mục gốc project; script dùng trực tiếp từ điển raw, không cần bật API hoặc cấu hình LLM:
+
+```powershell
+python backend\scripts\evaluate_retriever.py
+```
+
+Bộ `backend\eval_questions.json` có 36 câu chia thành câu có dấu, không dấu/biến thể, ngữ cảnh dài và câu ngoài lề. Báo cáo so sánh Hit@1/Hit@3 của TF-IDF thuần với hybrid retriever, đồng thời tính false positive rate cho câu ngoài lề. Hai phương pháp dùng cùng `min_score=0.25`; có thể đổi ngưỡng để so sánh:
+
+```powershell
+python backend\scripts\evaluate_retriever.py --min-score 0.30
+```
+
+Các câu hybrid bị miss và câu ngoài lề bị nhận nhầm sẽ được in cuối báo cáo để tiện xem lại. Đây là tập kiểm tra hồi quy nhỏ do mình gán nhãn thủ công; nên bổ sung truy vấn thực tế theo thời gian, không xem phần trăm này là benchmark đại diện mọi người dùng.
+
 ## Kiểm thử
 
 ```powershell
