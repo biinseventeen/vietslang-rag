@@ -83,7 +83,8 @@ class SlangRetriever:
         if not query.strip() or top_k <= 0:
             return []
 
-        candidate_k = max(top_k * 4, len(self.vectorstore.records))
+        # Overfetch for lexical reranking while keeping the candidate pool bounded.
+        candidate_k = min(top_k * 4, len(self.vectorstore.records))
         candidates = self.vectorstore.search(query, top_k=candidate_k)
 
         ranked: list[RetrievedSlang] = []

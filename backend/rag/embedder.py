@@ -58,8 +58,7 @@ def format_slang_document(record: Mapping[str, object]) -> str:
         f"Sắc thái: {tone}" if tone else "",
     ]
     accented = "\n".join(part for part in parts if part)
-    unaccented_keywords = strip_vietnamese_accents(f"{term} {variants} {meaning}")
-    return f"{accented}\nTừ khóa không dấu: {unaccented_keywords}"
+    return accented
 
 
 class BaseEmbedder(ABC):
